@@ -1,6 +1,7 @@
 -e .
 fastapi
 graphifyy
+httpx
 uvicorn
 PyGithub
 langchain

@@ -1,30 +1,35 @@
-"""LLM instance management with multi-model caching."""
+"""LLM instance management with multi-provider caching."""
 
+from langchain_groq import ChatGroq
 from langchain_openrouter import ChatOpenRouter
 
 from sharek_agents.config import settings
 
-_cache: dict[str, ChatOpenRouter] = {}
+_cache: dict[tuple[str, str], object] = {}
 
 
-def get_llm(model: str | None = None) -> ChatOpenRouter:
-    """Get a cached LLM instance for the given model.
-
-    Args:
-        model: Model identifier on OpenRouter. If None, uses the default
-               model from settings.
-
-    Returns:
-        A ChatOpenRouter instance configured with the given model.
-    """
+def get_llm(model: str | None = None):
+    """Get a cached LLM instance for the configured provider and model."""
+    provider = settings.ai_provider.lower().strip()
     model = model or settings.default_model
-    if model not in _cache:
-        _cache[model] = ChatOpenRouter(
+    cache_key = (provider, model)
+
+    if cache_key in _cache:
+        return _cache[cache_key]
+
+    if provider == "groq":
+        _cache[cache_key] = ChatGroq(
             model=model,
-            api_key=settings.openrouter_api_key,
-            base_url="https://openrouter.ai/api/v1",
+            api_key=settings.groq_api_key,
         )
-    return _cache[model]
+        return _cache[cache_key]
+
+    _cache[cache_key] = ChatOpenRouter(
+        model=model,
+        api_key=settings.openrouter_api_key,
+        base_url="https://openrouter.ai/api/v1",
+    )
+    return _cache[cache_key]
 
 
 def clear_cache() -> None:

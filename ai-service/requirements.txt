@@ -1,0 +1,14 @@
+-e .
+fastapi
+graphifyy
+httpx
+uvicorn
+PyGithub
+langchain
+langchain-community
+langchain-groq
+langchain-openrouter
+langgraph
+python-dotenv
+radon 
+pylint
